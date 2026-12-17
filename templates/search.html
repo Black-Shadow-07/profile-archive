@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Search - Profile Archive{% endblock %}
+{% block content %}
+<h1>Search</h1>
+<section class="panel">
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ q }}" maxlength="200" size="40"
+         placeholder="Name, phone (০১৬… or 016…), email, link, category or post text">
+  <select name="type">
+    <option value="">All types</option>
+    <option value="Profile" {{ 'selected' if ptype == 'Profile' }}>Profiles</option>
+    <option value="Page" {{ 'selected' if ptype == 'Page' }}>Pages</option>
+  </select>
+  <select name="cat">
+    <option value="">All categories</option>
+    {% for c in all_categories() %}<option value="{{ c.catid }}" {{ 'selected' if cat == c.catid }}>{{ c.catname }}</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">Search</button>
+  {% if searched %}<a class="cancel" href="{{ url_for('search_page') }}">Clear</a>{% endif %}
+</form>
+<p class="muted small">Type several words to narrow the search; every word must be found somewhere on the same profile.</p>
+
+{% if searched %}
+  <p class="muted">{{ total }} profile(s) found{% if total > results|length %}, showing the first {{ results|length }}{% endif %}.</p>
+  {% if results %}
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th>Profile / Page</th><th>Found in</th></tr></thead>
+    <tbody>
+    {% for r in results %}
+      <tr>
+        <td><a href="{{ url_for('profile', serial=r.serial) }}">{{ r.idname }}</a>
+          <span class="badge">{{ r.proftype }}</span> <span class="muted small">#{{ r.serial }}</span></td>
+        <td>
+          {% for label, snip in r.matches %}
+            <div class="small"><strong>{{ label }}</strong>{% if snip %}: {{ snip }}{% endif %}</div>
+          {% endfor %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="empty">Nothing found. Try fewer words, or check the spelling.</p>
+  {% endif %}
+{% endif %}
+</section>
+{% endblock %}

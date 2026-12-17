@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if p else 'Add' }} - Profile Archive{% endblock %}
+{% block content %}
+<h1>{{ 'Edit #%s' % p.serial if p else 'Add profile or page' }}</h1>
+<section class="panel">
+<form class="form" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+
+  <label>Type
+    {% set cur = f.get('proftype', p.proftype if p else 'Profile') %}
+    <select name="proftype">
+      <option value="Profile" {{ 'selected' if cur == 'Profile' }}>Profile</option>
+      <option value="Page" {{ 'selected' if cur == 'Page' }}>Page</option>
+    </select>
+  </label>
+
+  <label>ID Name *
+    <input name="idname" required maxlength="255" value="{{ f.get('idname', p.idname if p else '') }}">
+  </label>
+
+  <label>ID Link
+    <input name="idlink" type="url" placeholder="https://www.facebook.com/..." value="{{ f.get('idlink', p.idlink if p else '') }}">
+  </label>
+
+  <div class="two">
+    <div class="field">
+      <label>Profile picture <input type="file" name="profile_picture" accept="image/*"></label>
+      {% if p and p.profilepicture %}
+        <img class="thumb" src="{{ url_for('media', name=p.profilepicture) }}" alt="">
+        <label class="check"><input type="checkbox" name="remove_pic" value="1"> Remove current</label>
+      {% endif %}
+    </div>
+    <div class="field">
+      <label>Cover photo <input type="file" name="cover_photo" accept="image/*"></label>
+      {% if p and p.coverphoto %}
+        <img class="thumb" src="{{ url_for('media', name=p.coverphoto) }}" alt="">
+        <label class="check"><input type="checkbox" name="remove_cover" value="1"> Remove current</label>
+      {% endif %}
+    </div>
+  </div>
+
+  <label>Other details
+    <textarea name="details" rows="5">{{ f.get('details', p.otherdetails if p else '') }}</textarea>
+  </label>
+
+  <div class="two">
+    <label>Mobile number (optional)
+      <input name="mobile" maxlength="50" value="{{ f.get('mobile', p.mobile if p else '') }}">
+    </label>
+    <label>Email address (optional)
+      <input name="email" type="email" maxlength="255" value="{{ f.get('email', p.email if p else '') }}">
+    </label>
+  </div>
+
+  <fieldset class="catbox">
+    <legend>Categories (one or more)</legend>
+    {% set cats = all_categories() %}
+    {% if cats %}
+    <div class="catlist">
+      {% for c in cats %}
+        <label class="check"><input type="checkbox" name="categories" value="{{ c.catid }}" {{ 'checked' if c.catid in chosen }}> {{ c.catname }}</label>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">No categories yet. <a href="{{ url_for('categories') }}">Add categories</a> first.</p>
+    {% endif %}
+  </fieldset>
+
+  <label>Post screenshots (select several)
+    <input type="file" name="screenshots" accept="image/*" multiple>
+  </label>
+  {% if p and p.shots %}
+    <div class="shots">
+      {% for s in p.shots %}
+        <div class="shot">
+          <img src="{{ url_for('media', name=s.filename) }}" alt="">
+          <label class="check"><input type="checkbox" name="remove_shot" value="{{ s.shotid }}"> Remove</label>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <label>Post links (one per line)
+    <textarea name="links" rows="5" placeholder="https://www.facebook.com/...">{% if 'links' in f %}{{ f.get('links') }}{% elif p %}{% for l in p.links %}{{ l.posturl }}
+{% endfor %}{% endif %}</textarea>
+  </label>
+
+  <div class="row">
+    <button class="btn" type="submit">Save</button>
+    <a class="cancel" href="{{ url_for('profile', serial=p.serial) if p else url_for('index') }}">Cancel</a>
+  </div>
+</form>
+</section>
+{% endblock %}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile #{{ p.serial }} - print</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4; margin: 15mm; }
+    body { font-family: "Noto Sans Bengali", "Nirmala UI", sans-serif; color: #111; background: #fff; margin: 0; }
+    .page { max-width: 180mm; margin: 0 auto; padding: 8mm 0; }
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid #ddd; margin-bottom: 14px; }
+    .toolbar a, .toolbar button { padding: 8px 14px; border-radius: 8px; border: 1px solid #3084C5; background: #3084C5; color: #fff; text-decoration: none; font: inherit; cursor: pointer; }
+    .toolbar a.ghost, .toolbar button.ghost { background: #fff; color: #3084C5; }
+    .toolbar label { font-size: 14px; }
+    .meta { color: #555; font-size: 13px; }
+    h1 { font-size: 26px; margin: 4px 0 2px; }
+    h2 { font-size: 16px; margin: 18px 0 6px; border-bottom: 1px solid #ddd; padding-bottom: 3px; }
+    .head { display: flex; gap: 14px; align-items: flex-start; }
+    .avatar { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; border: 1px solid #ccc; }
+    .cover { width: 100%; max-height: 60mm; object-fit: cover; border-radius: 6px; margin-top: 12px; }
+    .pre { white-space: pre-wrap; line-height: 1.7; }
+    ol.links { padding-left: 20px; line-height: 1.7; word-break: break-all; }
+    .shot { width: 100%; border: 1px solid #ddd; margin-bottom: 8px; page-break-inside: avoid; }
+    dl { margin: 0; line-height: 1.8; }
+    dt { font-weight: 700; display: inline; }
+    dd { display: inline; margin: 0 16px 0 4px; }
+    @media print {
+      .no-print { display: none !important; }
+      .page { padding: 0; }
+      a { color: #111; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="toolbar no-print">
+    <form method="get" action="{{ url_for('profile_print', serial=p.serial) }}" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+      <label><input type="checkbox" name="contact" value="1" {{ 'checked' if contact }}> Include contact</label>
+      <label><input type="checkbox" name="shots" value="1" {{ 'checked' if shots }}> Include screenshots</label>
+      <button type="submit" class="ghost">Apply</button>
+    </form>
+    <button type="button" onclick="window.print()">Print</button>
+    <a href="{{ url_for('profile_pdf', serial=p.serial, contact=('1' if contact else '0'), shots=('1' if shots else '0')) }}">Download PDF</a>
+    <a class="ghost" href="{{ url_for('profile', serial=p.serial) }}">Back to profile</a>
+  </div>
+
+  <div class="head">
+    {% if p.profilepicture %}<img class="avatar" src="{{ url_for('media', name=p.profilepicture) }}" alt="">{% endif %}
+    <div>
+      <div class="meta">{{ p.proftype }} · #{{ p.serial }}</div>
+      <h1>{{ p.idname }}</h1>
+      {% if p.idlink %}<div class="meta">{{ p.idlink }}</div>{% endif %}
+    </div>
+  </div>
+
+  {% if p.coverphoto %}<img class="cover" src="{{ url_for('media', name=p.coverphoto) }}" alt="">{% endif %}
+
+  {% if p.otherdetails %}
+  <h2>Other details</h2>
+  <div class="pre">{{ p.otherdetails }}</div>
+  {% endif %}
+
+  {% if contact and (p.mobile or p.email) %}
+  <h2>Contact</h2>
+  <dl>
+    {% if p.mobile %}<dt>Mobile</dt><dd>{{ p.mobile }}</dd>{% endif %}
+    {% if p.email %}<dt>Email</dt><dd>{{ p.email }}</dd>{% endif %}
+  </dl>
+  {% endif %}
+
+  <h2>Post links ({{ p.links|length }})</h2>
+  {% if p.links %}
+  <ol class="links">{% for l in p.links %}<li>{{ l.posturl }}</li>{% endfor %}</ol>
+  {% else %}<div class="meta">None.</div>{% endif %}
+
+  {% if shots and p.shots %}
+  <h2>Post screenshots ({{ p.shots|length }})</h2>
+  {% for s in p.shots %}<img class="shot" src="{{ url_for('media', name=s.filename) }}" alt="">{% endfor %}
+  {% endif %}
+</div>
+</body>
+</html>

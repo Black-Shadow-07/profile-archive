@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Reports - Profile Archive{% endblock %}
+{% block content %}
+<h1>Reports (PDF)</h1>
+<section class="panel">
+  <h2>1. Find a profile or page</h2>
+  <form method="get" class="filters">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search name, link, details, mobile, email, serial">
+    <select name="type">
+      <option value="">All types</option>
+      <option value="Profile" {{ 'selected' if ptype == 'Profile' }}>Profiles</option>
+      <option value="Page" {{ 'selected' if ptype == 'Page' }}>Pages</option>
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>2. Choose and create the PDF</h2>
+  {% if rows %}
+  <form method="get" action="{{ url_for('reports_pdf') }}" class="form">
+    <label>Profile or page ({{ rows|length }} found)
+      <select name="serial" required>
+        {% for r in rows %}<option value="{{ r.serial }}">#{{ r.serial }} · {{ r.proftype }} · {{ r.idname }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" name="contact" value="1" checked> Include contact details</label>
+    <label class="check"><input type="checkbox" name="shots" value="1" checked> Include screenshots</label>
+    <button class="btn" type="submit">Create PDF</button>
+  </form>
+  {% else %}
+  <p class="muted">Nothing matches. Try another search.</p>
+  {% endif %}
+</section>
+{% endblock %}

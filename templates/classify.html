@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Classify - Profile Archive{% endblock %}
+{% block content %}
+<h1>Classify (suggestions)</h1>
+<section class="panel">
+<p class="muted">Suggestions come from words in each profile's name, details, screenshot text and post links.
+Nothing changes until you tick a suggestion and press Add ticked. Ticking only adds categories; it never removes them.</p>
+
+<form class="filters" method="get">
+  <select name="cat">
+    <option value="">All suggestions</option>
+    {% for c in cats %}<option value="{{ c.catid }}" {{ 'selected' if cat == c.catid }}>{{ c.catname }}</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">Show</button>
+  {% if cat %}<a class="cancel" href="{{ url_for('classify_page') }}">Reset</a>{% endif %}
+</form>
+
+{% if rows %}
+<p class="muted">{{ total }} suggestion(s){% if total > rows|length %}, showing the first {{ rows|length }}. Narrow with the category filter{% endif %}.</p>
+<form method="post" action="{{ url_for('classify_apply') }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="cat" value="{{ cat or '' }}">
+  <div class="tablewrap">
+  <table class="data">
+    <thead><tr><th></th><th>Profile / Page</th><th>Suggested category</th><th>Matched words</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td><input type="checkbox" name="pick" value="{{ r.serial }}:{{ r.catid }}"></td>
+        <td><a href="{{ url_for('profile', serial=r.serial) }}">{{ r.idname }}</a> <span class="badge">{{ r.proftype }}</span></td>
+        <td>{{ r.catname }}</td>
+        <td class="muted small">{{ r.hits|join(', ') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <div class="row"><button class="btn" type="submit">Add ticked</button></div>
+</form>
+{% else %}
+<p class="empty">No new suggestions. Add screenshot text or details, or check the keyword rules below.</p>
+{% endif %}
+</section>
+
+<section class="panel">
+<details>
+  <summary>Keyword rules (edit classifier.py to change them)</summary>
+  <dl class="rules">
+  {% for cat, words in keywords.items() %}
+    <dt>{{ cat }}</dt>
+    <dd>{{ words|join(', ') if words else 'no words (used only when nothing else matches)' }}</dd>
+  {% endfor %}
+  </dl>
+</details>
+</section>
+{% endblock %}

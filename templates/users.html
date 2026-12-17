@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Users - Profile Archive{% endblock %}
+{% block content %}
+<h1>Users</h1>
+<section class="panel">
+  <table class="data">
+    <thead><tr><th>ID</th><th>Username</th><th>Role</th><th>Added</th><th>Reset password</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.userid }}</td>
+        <td>{{ r.username }}{% if r.userid == current_user().id %} <span class="muted">(you)</span>{% endif %}</td>
+        <td><span class="badge">{{ r.role }}</span></td>
+        <td class="nowrap">{{ r.createdon or '' }}</td>
+        <td>
+          <form method="post" action="{{ url_for('users_password', uid=r.userid) }}" class="inline-form">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+            <input type="password" name="password" placeholder="New password" minlength="8" required autocomplete="new-password">
+            <input type="password" name="confirm" placeholder="Confirm" minlength="8" required autocomplete="new-password">
+            <button class="btn small" type="submit">Change</button>
+          </form>
+        </td>
+        <td>
+          {% if r.userid != current_user().id %}
+          <form method="post" action="{{ url_for('users_delete', uid=r.userid) }}" onsubmit="return confirm('Delete this user?');">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+            <button class="btn small danger" type="submit">Delete</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel narrow">
+  <h2>Add user</h2>
+  <form method="post" action="{{ url_for('users_create') }}" class="form">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Username
+      <input name="username" required autocomplete="off">
+    </label>
+    <label>Role
+      <select name="role">
+        {% for role in roles %}<option value="{{ role }}">{{ role }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Password (at least 8 characters)
+      <input type="password" name="password" required minlength="8" autocomplete="new-password">
+    </label>
+    <label>Confirm password
+      <input type="password" name="confirm" required minlength="8" autocomplete="new-password">
+    </label>
+    <button class="btn" type="submit">Create user</button>
+  </form>
+  <p class="muted small">Admin: can manage users. Editor: can add, edit and delete profiles, cannot manage users.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}List - Profile Archive{% endblock %}
+{% macro th(key, label) -%}
+  <th><a href="{{ url_for('listing', view=view, q=q, type=ptype, cat=cat, per=per, sort=key, dir=('asc' if sort == key and direction == 'desc' else 'desc')) }}">{{ label }}{% if sort == key %} {{ '▲' if direction == 'asc' else '▼' }}{% endif %}</a></th>
+{%- endmacro %}
+{% macro pg(n, label=None) -%}
+  <a href="{{ url_for('listing', view=view, q=q, type=ptype, cat=cat, per=per, sort=sort, dir=direction, page=n) }}" class="{{ 'cur' if n == page }}">{{ label or n }}</a>
+{%- endmacro %}
+{% block content %}
+<h1>All profiles and pages</h1>
+<section class="panel">
+<form class="filters" method="get">
+  <input type="hidden" name="sort" value="{{ sort }}"><input type="hidden" name="dir" value="{{ direction }}">
+  <input type="hidden" name="view" value="{{ view }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search name, link, details, mobile, email, serial">
+  <select name="type">
+    <option value="">All types</option>
+    <option value="Profile" {{ 'selected' if ptype == 'Profile' }}>Profiles</option>
+    <option value="Page" {{ 'selected' if ptype == 'Page' }}>Pages</option>
+  </select>
+  <select name="cat">
+    <option value="">All categories</option>
+    {% for c in all_categories() %}<option value="{{ c.catid }}" {{ 'selected' if cat == c.catid }}>{{ c.catname }}</option>{% endfor %}
+  </select>
+  <select name="per">
+    {% for n in (10, 25, 50, 100) %}<option value="{{ n }}" {{ 'selected' if per == n }}>{{ n }} per page</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">Apply</button>
+  {% if q or ptype or cat %}<a class="cancel" href="{{ url_for('listing', view=view) }}">Reset</a>{% endif %}
+</form>
+<div class="viewtoggle">
+  <a href="{{ url_for('listing', view='table', q=q, type=ptype, cat=cat, per=per, sort=sort, dir=direction) }}" class="{{ 'on' if view == 'table' }}">Table</a>
+  <a href="{{ url_for('listing', view='grid', q=q, type=ptype, cat=cat, per=per, sort=sort, dir=direction) }}" class="{{ 'on' if view == 'grid' }}">Grid</a>
+</div>
+<p class="muted">Showing {{ first }}–{{ last }} of {{ total }}</p>
+
+{% if view == 'grid' %}
+<div class="cards">
+  {% for r in rows %}
+  <article class="pcard">
+    {% if r.profilepicture %}
+      <img class="avatar" src="{{ url_for('media', name=r.profilepicture) }}" alt="">
+    {% else %}
+      <div class="avatar ph">{{ (r.idname or '?')[:1] }}</div>
+    {% endif %}
+    <div class="pbody">
+      <span class="badge">{{ r.proftype }}</span> <span class="muted">#{{ r.serial }}</span>
+      <a class="pname" href="{{ url_for('profile', serial=r.serial) }}">{{ r.idname }}</a>
+      <div class="small">{% for n in cat_map.get(r.serial, []) %}<span class="badge">{{ n }}</span> {% endfor %}</div>
+      <div class="muted small">Links {{ link_counts.get(r.serial, 0) }} · Shots {{ shot_counts.get(r.serial, 0) }}</div>
+      <div class="small"><a href="{{ url_for('profile', serial=r.serial) }}">View</a> · <a href="{{ url_for('edit', serial=r.serial) }}">Edit</a> · <a href="{{ url_for('profile_pdf', serial=r.serial) }}">PDF</a></div>
+    </div>
+  </article>
+  {% else %}
+  <p class="empty">No entries.</p>
+  {% endfor %}
+</div>
+{% else %}
+<div class="tablewrap">
+<table class="data">
+  <thead><tr>
+    {{ th('serial', 'Serial') }}{{ th('type', 'Type') }}{{ th('name', 'ID Name') }}
+    <th>ID Link</th><th>Mobile</th><th>Email</th>
+    {{ th('links', 'Links') }}{{ th('shots', 'Shots') }}{{ th('added', 'Added') }}
+    <th></th>
+  </tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.serial }}</td>
+      <td><span class="badge">{{ r.proftype }}</span></td>
+      <td><a href="{{ url_for('profile', serial=r.serial) }}">{{ r.idname }}</a>
+        {% for n in cat_map.get(r.serial, []) %}<span class="badge">{{ n }}</span> {% endfor %}</td>
+      <td class="url">{% if r.idlink %}<a href="{{ r.idlink }}" target="_blank" rel="noopener noreferrer">{{ r.idlink }}</a>{% endif %}</td>
+      <td>{{ r.mobile or '' }}</td>
+      <td>{{ r.email or '' }}</td>
+      <td class="num">{{ link_counts.get(r.serial, 0) }}</td>
+      <td class="num">{{ shot_counts.get(r.serial, 0) }}</td>
+      <td class="nowrap">{{ r.addedon or '' }}</td>
+      <td class="nowrap"><a href="{{ url_for('profile', serial=r.serial) }}">View</a> · <a href="{{ url_for('edit', serial=r.serial) }}">Edit</a> · <a href="{{ url_for('profile_pdf', serial=r.serial) }}">PDF</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="10" class="empty">No entries.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% if pages > 1 %}
+<div class="pager">
+  {% if page > 1 %}{{ pg(page - 1, '← Prev') }}{% endif %}
+  {% for n in nums %}{% if n is none %}<span>…</span>{% else %}{{ pg(n) }}{% endif %}{% endfor %}
+  {% if page < pages %}{{ pg(page + 1, 'Next →') }}{% endif %}
+</div>
+{% endif %}
+</section>
+{% endblock %}

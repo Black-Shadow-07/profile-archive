@@ -1,0 +1,14 @@
+# Personal data and secrets: never commit these
+data/*
+!data/.keep
+uploads/*
+!uploads/.keep
+*.accdb
+*.db
+secret.key
+
+# Generated files
+__pycache__/
+*.pyc
+venv/
+.venv/

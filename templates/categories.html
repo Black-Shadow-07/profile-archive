@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Categories - Profile Archive{% endblock %}
+{% block content %}
+<h1>Categories</h1>
+<section class="panel">
+<form class="filters" method="post" action="{{ url_for('categories_add') }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <input name="name" maxlength="100" required placeholder="New category name">
+  <button class="btn" type="submit">Add category</button>
+</form>
+<p class="muted">A profile can belong to several categories. The List page filters by category.</p>
+<div class="tablewrap">
+<table class="data">
+  <thead><tr><th>#</th><th>Category</th><th>Profiles</th><th></th></tr></thead>
+  <tbody>
+  {% for c in rows %}
+    <tr>
+      <td>{{ c.catid }}</td>
+      <td>{{ c.catname }}</td>
+      <td class="num">{{ counts.get(c.catid, 0) }}</td>
+      <td>{% if current_user().role == 'admin' %}
+        <form method="post" action="{{ url_for('categories_delete', cid=c.catid) }}" class="inline"
+              onsubmit="return confirm('Delete this category? Profiles keep their other categories.')">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button class="btn danger small" type="submit">Delete</button>
+        </form>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="empty">No categories yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</section>
+{% endblock %}

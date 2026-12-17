@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Profile Archive{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p class="muted">Overview of everything in the archive.</p>
+
+<section class="stats">
+  <div class="stat"><span class="label">Profiles</span><strong>{{ numbers.profiles }}</strong></div>
+  <div class="stat"><span class="label">Pages</span><strong>{{ numbers.pages }}</strong></div>
+  <div class="stat"><span class="label">Screenshots</span><strong>{{ numbers.screenshots }}</strong></div>
+  <div class="stat"><span class="label">Post links</span><strong>{{ numbers.links }}</strong></div>
+</section>
+
+<section class="panel">
+  <h2>Recently added</h2>
+  {% if recent %}
+  <ul class="recent">
+    {% for r in recent %}
+    <li>
+      <span class="initial">{{ (r.idname or '?')[:1] }}</span>
+      <a class="name" href="{{ url_for('profile', serial=r.serial) }}">{{ r.idname }}</a>
+      <span class="badge">{{ r.proftype }}</span>
+      <span class="muted when">{{ r.addedon or '' }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Nothing archived yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

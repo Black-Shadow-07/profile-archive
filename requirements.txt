@@ -1,0 +1,6 @@
+flask
+pyodbc
+pywin32
+waitress
+reportlab
+pillow

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ p.idname }} - Profile Archive{% endblock %}
+{% block content %}
+<article class="panel profile">
+  <div class="cover" {% if p.coverphoto %}style="background-image:url('{{ url_for('media', name=p.coverphoto) }}')"{% endif %}></div>
+  <div class="head">
+    {% if p.profilepicture %}
+      <img class="avatar big" src="{{ url_for('media', name=p.profilepicture) }}" alt="">
+    {% else %}
+      <div class="avatar big ph">{{ (p.idname or '?')[:1] }}</div>
+    {% endif %}
+    <div class="title">
+      <span class="badge">{{ p.proftype }}</span> <span class="muted">#{{ p.serial }}</span>
+      <h1>{{ p.idname }}</h1>
+      {% for c in p.cats %}<span class="badge">{{ c.catname }}</span> {% endfor %}
+      {% if p.idlink %}<a href="{{ p.idlink }}" target="_blank" rel="noopener noreferrer">{{ p.idlink }}</a>{% endif %}
+    </div>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('edit', serial=p.serial) }}">Edit</a>
+      <a class="btn" href="{{ url_for('profile_print', serial=p.serial) }}" target="_blank">Print view</a>
+      <a class="btn" href="{{ url_for('profile_pdf', serial=p.serial) }}">PDF</a>
+      <form method="post" action="{{ url_for('delete', serial=p.serial) }}" class="inline"
+            onsubmit="return confirm('Delete this entry and all its screenshots?')">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="btn danger" type="submit">Delete</button>
+      </form>
+    </div>
+  </div>
+
+  {% if p.otherdetails %}
+  <section><h2>Other details</h2><p class="pre">{{ p.otherdetails }}</p></section>
+  {% endif %}
+
+  {% if p.mobile or p.email %}
+  <section><h2>Contact</h2>
+    <dl>
+      {% if p.mobile %}<dt>Mobile</dt><dd>{{ p.mobile }}</dd>{% endif %}
+      {% if p.email %}<dt>Email</dt><dd>{{ p.email }}</dd>{% endif %}
+    </dl>
+  </section>
+  {% endif %}
+
+  <section><h2>Post links ({{ p.links|length }})</h2>
+    {% if p.links %}
+    <ol class="links">
+      {% for l in p.links %}<li><a href="{{ l.posturl }}" target="_blank" rel="noopener noreferrer">{{ l.posturl }}</a></li>{% endfor %}
+    </ol>
+    {% else %}<p class="muted">None.</p>{% endif %}
+  </section>
+
+  <section><h2>Post screenshots ({{ p.shots|length }})</h2>
+    {% if p.shots %}
+    <div class="shots">
+      {% for s in p.shots %}
+        <a href="{{ url_for('media', name=s.filename) }}" target="_blank" rel="noopener"><img src="{{ url_for('media', name=s.filename) }}" alt="Post screenshot" loading="lazy"></a>
+      {% endfor %}
+    </div>
+    {% else %}<p class="muted">None.</p>{% endif %}
+  </section>
+
+  <section><h2>Screenshot text</h2>
+    {% if ocr_status.error %}<p class="warn">{{ ocr_status.error }}</p>{% endif %}
+    {% if ocr_status.warning %}<p class="muted">{{ ocr_status.warning }}</p>{% endif %}
+    {% if p.shots %}
+    <form method="post" action="{{ url_for('profile_ocr', serial=p.serial) }}" class="inline">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="btn" type="submit">Read text from screenshots</button>
+    </form>
+    <form method="post" action="{{ url_for('profile_shottext', serial=p.serial) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      {% for s in p.shots %}
+        {% set st = texts.get(s.shotid) %}
+        <div class="shottext">
+          <a href="{{ url_for('media', name=s.filename) }}" target="_blank" rel="noopener"><img src="{{ url_for('media', name=s.filename) }}" alt="" loading="lazy"></a>
+          <div>
+            <textarea name="text_{{ s.shotid }}" rows="6" dir="auto" placeholder="No text yet">{{ st.textbody if st else '' }}</textarea>
+            <div class="muted small">{% if not st %}No text yet{% elif st.status == 'edited' %}Edited by you{% else %}Read by OCR, not yet checked{% endif %}</div>
+          </div>
+        </div>
+      {% endfor %}
+      <button class="btn" type="submit">Save text</button>
+    </form>
+    {% else %}<p class="muted">No screenshots to read.</p>{% endif %}
+  </section>
+</article>
+{% endblock %}
